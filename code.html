@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+
+<html class="light" lang="ru"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nebo | Небо — Атмосферный Криптообмен</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-surface-variant": "#566167",
+                        "secondary-container": "#c7e7fa",
+                        "tertiary-fixed-dim": "#ccc0f0",
+                        "surface-container-high": "#e1e9f0",
+                        "surface-bright": "#f6fafe",
+                        "secondary-fixed": "#c7e7fa",
+                        "on-primary-fixed": "#001b38",
+                        "surface-dim": "#d1dce3",
+                        "primary-fixed-dim": "#70a9f1",
+                        "inverse-surface": "#0a0f12",
+                        "on-primary-fixed-variant": "#003c6f",
+                        "secondary-dim": "#395766",
+                        "error-container": "#fa746f",
+                        "outline-variant": "#a9b3bb",
+                        "secondary": "#456373",
+                        "surface-container-highest": "#d9e4ec",
+                        "on-error-container": "#6e0a12",
+                        "secondary-fixed-dim": "#b9d9eb",
+                        "on-tertiary-fixed": "#393057",
+                        "on-secondary-fixed": "#244352",
+                        "outline": "#727c83",
+                        "on-tertiary": "#fdf7ff",
+                        "surface-variant": "#d9e4ec",
+                        "primary-fixed": "#7eb6ff",
+                        "on-error": "#fff7f6",
+                        "surface-container-lowest": "#ffffff",
+                        "inverse-on-surface": "#999da1",
+                        "surface-tint": "#1d61a4",
+                        "tertiary-container": "#dacdff",
+                        "on-background": "#2a343a",
+                        "inverse-primary": "#7eb6ff",
+                        "on-primary-container": "#003360",
+                        "on-primary": "#f8f8ff",
+                        "tertiary-dim": "#574d76",
+                        "surface": "#f6fafe",
+                        "on-tertiary-fixed-variant": "#564c76",
+                        "on-secondary-fixed-variant": "#41606f",
+                        "tertiary": "#635983",
+                        "on-secondary": "#f3faff",
+                        "primary": "#1d61a4",
+                        "surface-container-low": "#eef4fa",
+                        "tertiary-fixed": "#dacdff",
+                        "surface-container": "#e7eff5",
+                        "on-tertiary-container": "#4d436c",
+                        "on-secondary-container": "#375665",
+                        "primary-dim": "#015497",
+                        "on-surface": "#2a343a",
+                        "primary-container": "#7eb6ff",
+                        "error": "#a83836",
+                        "error-dim": "#67040d",
+                        "background": "#f6fafe"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Manrope"],
+                        "body": ["Manrope"],
+                        "label": ["Manrope"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Manrope', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(246, 250, 254, 0.7);
+            backdrop-filter: blur(20px);
+        }
+        .hero-gradient {
+            background: linear-gradient(180deg, #f6fafe 0%, #c7e7fa 100%);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 glass-panel shadow-[0_8px_32px_rgba(42,52,58,0.04)]">
+<div class="max-w-7xl mx-auto px-6 md:px-12 py-4 flex justify-between items-center">
+<div class="text-2xl font-extrabold tracking-tighter text-[#1d61a4] dark:text-[#7eb6ff] font-['Manrope']">
+            Nebo
+        </div>
+<div class="hidden md:flex items-center gap-8">
+<a class="text-[#1d61a4] dark:text-[#7eb6ff] font-bold border-b-2 border-[#1d61a4] pb-1 font-['Manrope'] tracking-tight" href="#">Exchange</a>
+<a class="text-[#2a343a] dark:text-slate-400 font-medium hover:text-[#1d61a4] font-['Manrope'] tracking-tight transition-all duration-300" href="#">Rates</a>
+<a class="text-[#2a343a] dark:text-slate-400 font-medium hover:text-[#1d61a4] font-['Manrope'] tracking-tight transition-all duration-300" href="#">Locations</a>
+<a class="text-[#2a343a] dark:text-slate-400 font-medium hover:text-[#1d61a4] font-['Manrope'] tracking-tight transition-all duration-300" href="#">Support</a>
+</div>
+<div class="flex items-center gap-4">
+<button class="hidden md:block text-[#2a343a] font-medium hover:text-primary transition-colors">Login</button>
+<button class="bg-primary text-on-primary px-6 py-2.5 rounded-full font-bold scale-95 active:scale-90 transition-transform shadow-lg shadow-primary/20">
+                Get Started
+            </button>
+</div>
+</div>
+</nav>
+<main class="pt-24">
+<!-- Hero Section -->
+<section class="relative min-h-[819px] flex items-center overflow-hidden">
+<div class="absolute inset-0 z-0">
+<div class="absolute inset-0 bg-gradient-to-b from-surface via-surface-container-low to-background"></div>
+<!-- Decorative atmospheric blobs -->
+<div class="absolute -top-[10%] -left-[10%] w-[50%] h-[50%] bg-primary-container/20 rounded-full blur-[120px]"></div>
+<div class="absolute top-[20%] -right-[5%] w-[40%] h-[40%] bg-secondary-container/30 rounded-full blur-[100px]"></div>
+</div>
+<div class="max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center relative z-10">
+<div class="space-y-8">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold tracking-widest uppercase">
+<span class="material-symbols-outlined text-sm">cloud_done</span>
+                    Безопасно и легко
+                </div>
+<h1 class="text-6xl md:text-8xl font-extrabold text-on-surface leading-[1.1] tracking-tighter">
+                    Небо <br/><span class="text-primary">Крипто</span>
+</h1>
+<p class="text-xl md:text-2xl text-on-surface-variant max-w-lg leading-relaxed font-light">
+                    Обменивайте USDT на RUB с невесомой комиссией. Прозрачность и скорость в каждом движении.
+                </p>
+<div class="flex flex-wrap gap-4 pt-4">
+<button class="bg-primary text-on-primary px-8 py-4 rounded-full font-bold text-lg hover:bg-primary-dim transition-all shadow-xl shadow-primary/20 flex items-center gap-2 group">
+                        Начать обмен
+                        <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</button>
+<button class="bg-surface-container-lowest text-primary px-8 py-4 rounded-full font-bold text-lg border border-outline-variant/20 hover:bg-surface transition-all shadow-sm">
+                        Курсы валют
+                    </button>
+</div>
+</div>
+<!-- Calculator Widget -->
+<div class="w-full max-w-md ml-auto">
+<div class="bg-surface-container-lowest p-8 rounded-[2.5rem] shadow-[0_32px_64px_-12px_rgba(29,97,164,0.08)] border border-outline-variant/10">
+<h3 class="text-2xl font-bold mb-8 flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">calculate</span>
+                        Калькулятор
+                    </h3>
+<div class="space-y-6">
+<div class="space-y-2">
+<label class="text-[0.6875rem] font-bold tracking-widest uppercase text-on-surface-variant">Вы отдаете</label>
+<div class="relative group">
+<input class="w-full bg-surface-container-low border-none rounded-xl py-4 px-6 text-2xl font-bold focus:ring-2 focus:ring-primary-fixed/30 transition-all outline-none" type="number" value="1000"/>
+<div class="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-2 bg-surface-container-lowest px-3 py-1.5 rounded-lg shadow-sm">
+<span class="font-bold text-primary">USDT</span>
+</div>
+</div>
+</div>
+<div class="flex justify-center -my-3 relative z-10">
+<div class="bg-primary p-3 rounded-full text-on-primary shadow-lg shadow-primary/30 cursor-pointer active:scale-90 transition-transform">
+<span class="material-symbols-outlined">swap_vert</span>
+</div>
+</div>
+<div class="space-y-2">
+<label class="text-[0.6875rem] font-bold tracking-widest uppercase text-on-surface-variant">Вы получаете</label>
+<div class="relative group">
+<input class="w-full bg-surface-container-low border-none rounded-xl py-4 px-6 text-2xl font-bold focus:ring-2 focus:ring-primary-fixed/30 transition-all outline-none" type="number" value="92450"/>
+<div class="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-2 bg-surface-container-lowest px-3 py-1.5 rounded-lg shadow-sm">
+<span class="font-bold text-secondary">RUB</span>
+</div>
+</div>
+</div>
+<div class="bg-surface-container p-4 rounded-xl space-y-2">
+<div class="flex justify-between text-sm">
+<span class="text-on-surface-variant">Текущий курс:</span>
+<span class="font-bold">1 USDT = 92.45 RUB</span>
+</div>
+<div class="flex justify-between text-sm">
+<span class="text-on-surface-variant">Комиссия (0.1%):</span>
+<span class="font-bold text-error">92.45 RUB</span>
+</div>
+<div class="border-t border-outline-variant/20 mt-2 pt-2 flex justify-between">
+<span class="font-bold text-on-surface">Итого к получению:</span>
+<span class="font-extrabold text-primary">92,357.55 RUB</span>
+</div>
+</div>
+<button class="w-full bg-primary text-on-primary py-4 rounded-full font-bold text-lg hover:bg-primary-dim transition-all shadow-lg shadow-primary/20">
+                            Обменять сейчас
+                        </button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- AML Checks Section -->
+<section class="py-24 bg-surface">
+<div class="max-w-7xl mx-auto px-6 md:px-12">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+<div class="space-y-8">
+<div class="space-y-4">
+<span class="text-[0.6875rem] font-extrabold tracking-[0.2em] text-primary uppercase">Безопасность прежде всего</span>
+<h2 class="text-4xl md:text-5xl font-extrabold tracking-tighter">AML проверки</h2>
+<p class="text-lg text-on-surface-variant leading-relaxed max-w-xl">
+                            Помогаем проверить подозрительные транзакции и обеспечиваем безопасность при любой сделке по самым низким ценам на рынке:
+                        </p>
+</div>
+<ul class="space-y-4">
+<li class="flex items-center gap-3 text-on-surface">
+<div class="w-8 h-8 rounded-full bg-primary-container/20 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-lg">verified_user</span>
+</div>
+<span class="font-medium">Защита от блокировок на биржах</span>
+</li>
+<li class="flex items-center gap-3 text-on-surface">
+<div class="w-8 h-8 rounded-full bg-primary-container/20 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-lg">gavel</span>
+</div>
+<span class="font-medium">Защита от мошенников и проблем с законом</span>
+</li>
+<li class="flex items-center gap-3 text-on-surface">
+<div class="w-8 h-8 rounded-full bg-primary-container/20 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-lg">group</span>
+</div>
+<span class="font-medium">Проверка любых контрагентов</span>
+</li>
+<li class="flex items-center gap-3 text-on-surface">
+<div class="w-8 h-8 rounded-full bg-primary-container/20 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-lg">assessment</span>
+</div>
+<span class="font-medium">Детальный отчет по каждому сигналу</span>
+</li>
+</ul>
+<button class="bg-primary text-on-primary px-10 py-4 rounded-full font-bold text-lg hover:bg-primary-dim transition-all shadow-xl shadow-primary/20">
+                        Подробнее
+                    </button>
+</div>
+<div class="relative group">
+<div class="absolute -inset-4 bg-primary-container/30 rounded-[3rem] blur-2xl transition-all group-hover:bg-primary-container/40"></div>
+<div class="relative bg-surface-container-lowest rounded-[2.5rem] overflow-hidden shadow-[0_32px_64px_-12px_rgba(29,97,164,0.1)] border border-outline-variant/10 aspect-video lg:aspect-square">
+<img alt="AML Analysis Security Interface" class="w-full h-full object-cover" data-alt="Close up of a high-tech digital security interface showing data analysis nodes and a glowing shield icon in soft atmospheric blue and white tones" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCrf4uz8Bj7bvW4Ueyq082-19r1WD75UZfJGYmspfSWTevqNWat4eoa2vItVwNclLFJtnYiYO2vLzkczQ62TW712r0TmO5Z9Qfh8tAke7vB_eTNxUohrGYspBDkVyK8j4Sn06Vh6wLU4FEwf4YV-44ABmZkiL93-0g5DZL8r4uRv1fYC0XwoBEdCIAOgHbMPr9mRXOUV7ppk9qKNX8s1Ofg5DG8rkAEpSKxLaEPlkIlPnOhw_l-qZuxrw1UkQQrCaV_Sq6HK5jYKrk"/>
+<div class="absolute inset-0 bg-gradient-to-tr from-primary/10 to-transparent"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Office Location -->
+<section class="py-24 bg-surface-container-lowest">
+<div class="max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-5 gap-12 items-center">
+<div class="lg:col-span-2 space-y-8">
+<div class="space-y-4">
+<h2 class="text-4xl md:text-5xl font-extrabold tracking-tighter">Наше Небо в Москве</h2>
+<p class="text-lg text-on-surface-variant leading-relaxed">
+                        Мы верим в личный контакт. Наш офис — это пространство спокойствия среди городской суеты, где каждый обмен проходит в атмосфере доверия.
+                    </p>
+</div>
+<div class="space-y-6">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-2xl bg-primary-container/20 flex items-center justify-center text-primary flex-shrink-0">
+<span class="material-symbols-outlined">location_on</span>
+</div>
+<div>
+<h5 class="font-bold text-lg">Москва-Сити</h5>
+<p class="text-on-surface-variant">Пресненская наб., 12, Башня Федерация</p>
+</div>
+</div>
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-2xl bg-primary-container/20 flex items-center justify-center text-primary flex-shrink-0">
+<span class="material-symbols-outlined">schedule</span>
+</div>
+<div>
+<h5 class="font-bold text-lg">Режим работы</h5>
+<p class="text-on-surface-variant">Ежедневно, с 10:00 до 22:00</p>
+</div>
+</div>
+</div>
+<button class="bg-surface-container-low text-on-surface-variant px-8 py-4 rounded-full font-bold hover:bg-surface transition-all flex items-center gap-3">
+<span class="material-symbols-outlined">map</span>
+                    Построить маршрут
+                </button>
+</div>
+<div class="lg:col-span-3 h-[500px] rounded-[3rem] overflow-hidden shadow-2xl relative border-8 border-surface-container">
+<div class="absolute inset-0 bg-slate-200">
+<img alt="Map of Moscow City" class="w-full h-full object-cover" data-alt="abstract architectural map of modern city block with glass towers in soft blue and white tones minimalist professional design" data-location="Moscow City, Federation Tower" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBxtlExO6FTSayGvdxVlfCVrfG3mxFao0fYXitogbdlLPG22Ix0N9cMQafOWXceoO5E9OT3Oa38Cbi2iauMlCngRC-iDxzZ_tGcohqSLpLMXMbxfsQrD2yVXs0Wp8REzXu1NEGFrWfuS-LcePdjHtDWoyxIt7EHEluHbwj-ZZtV-gfrpDB_kj6f4TKKp2yLdT11py5lzhTe6tWgIuFajZI_EotAgmjUJOOlwo4oLlkESWljnNqlRu4pBuwZPUDgjvtE1Z1qiQCFH8o"/>
+</div>
+<!-- Map Pin Overlay -->
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+<div class="relative">
+<div class="absolute -inset-4 bg-primary/20 rounded-full animate-ping"></div>
+<div class="relative bg-primary text-on-primary w-12 h-12 rounded-full shadow-xl flex items-center justify-center">
+<span class="material-symbols-outlined">rocket_launch</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-[#eef4fa] dark:bg-slate-950 w-full py-16">
+<div class="max-w-7xl mx-auto px-12 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+<div class="space-y-4">
+<div class="text-lg font-bold text-[#2a343a] dark:text-slate-200">Nebo Digital Assets</div>
+<p class="font-['Manrope'] text-sm uppercase tracking-widest text-[#2a343a]/60 dark:text-slate-500">
+                © 2024 Nebo Digital Assets. Atmospheric Weightlessness in Crypto.
+            </p>
+</div>
+<div class="flex flex-wrap gap-x-8 gap-y-4 md:justify-end">
+<a class="font-['Manrope'] text-sm uppercase tracking-widest text-[#2a343a]/60 dark:text-slate-500 hover:text-[#1d61a4] transition-colors" href="#">Terms of Service</a>
+<a class="font-['Manrope'] text-sm uppercase tracking-widest text-[#2a343a]/60 dark:text-slate-500 hover:text-[#1d61a4] transition-colors" href="#">Privacy Policy</a>
+<a class="font-['Manrope'] text-sm uppercase tracking-widest text-[#2a343a]/60 dark:text-slate-500 hover:text-[#1d61a4] transition-colors" href="#">API Documentation</a>
+<a class="font-['Manrope'] text-sm uppercase tracking-widest text-[#2a343a]/60 dark:text-slate-500 hover:text-[#1d61a4] transition-colors" href="#">System Status</a>
+</div>
+</div>
+</footer>
+</body></html>
