@@ -1,7 +1,12 @@
 {
   "pair": "USDT_RUB",
+  "spot": 0,
   "rate": 0,
-  "source": "bootstrap",
+  "rate_sell_usdt": 0,
+  "rate_buy_usdt_rub": 0,
+  "margins": { "USDT_RUB": 0.1, "RUB_USDT": 0.05 },
   "updated_at": null,
-  "ok": false
+  "ok": false,
+  "stale": true,
+  "source": "bootstrap"
 }

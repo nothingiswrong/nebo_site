@@ -298,8 +298,9 @@
 
     if (!giveInput || !getInput || !giveCurrency || !getCurrency || !swapButton || !rateInfo) return;
 
-    let rateUsdtRub = 0;
-    let direct = true; // true: USDT->RUB, false: RUB->USDT
+    let rateSellUsdt = 0;
+    let rateBuyUsdtRub = 0;
+    let direct = true; // true: USDT->RUB (sell USDT), false: RUB->USDT (buy USDT)
     let lastEdited = "give";
 
     const parse = (value) => {
@@ -323,17 +324,24 @@
     };
 
     const recalc = () => {
-      if (!rateUsdtRub) return;
-      const multiplier = direct ? rateUsdtRub : 1 / rateUsdtRub;
+      if (!rateSellUsdt || !rateBuyUsdtRub) return;
       const decimalsOut = direct ? 2 : 4;
       const decimalsIn = direct ? 4 : 2;
 
       if (lastEdited === "give") {
         const give = parse(giveInput.value);
-        getInput.value = formatInput(give * multiplier, decimalsOut);
+        if (direct) {
+          getInput.value = formatInput(give * rateSellUsdt, decimalsOut);
+        } else {
+          getInput.value = formatInput(give / rateBuyUsdtRub, decimalsOut);
+        }
       } else {
         const get = parse(getInput.value);
-        giveInput.value = formatInput(get / multiplier, decimalsIn);
+        if (direct) {
+          giveInput.value = formatInput(get / rateSellUsdt, decimalsIn);
+        } else {
+          giveInput.value = formatInput(get * rateBuyUsdtRub, decimalsIn);
+        }
       }
     };
 
@@ -345,28 +353,35 @@
         giveCurrency.textContent = "RUB";
         getCurrency.textContent = "USDT";
       }
+      updateRateInfo();
       recalc();
     };
 
     const updateRateInfo = () => {
-      if (!rateUsdtRub) {
+      if (!rateSellUsdt || !rateBuyUsdtRub) {
         rateInfo.textContent = "Не удалось загрузить курс";
         return;
       }
-      rateInfo.textContent = `1 USDT = ${formatDisplay(rateUsdtRub, 4)} RUB`;
+      if (direct) {
+        rateInfo.textContent = `Курс: 1 USDT = ${formatDisplay(rateSellUsdt, 4)} RUB`;
+      } else {
+        rateInfo.textContent = `Курс: 1 USDT = ${formatDisplay(rateBuyUsdtRub, 4)} RUB (покупка)`;
+      }
     };
 
     const loadRate = async () => {
       try {
-        const res = await fetch(
-          "https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=rub",
-          { headers: { accept: "application/json" } }
-        );
+        const res = await fetch("/data/rate.json", {
+          headers: { accept: "application/json" },
+          cache: "no-store",
+        });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        const nextRate = Number(data?.tether?.rub || 0);
-        if (!nextRate) throw new Error("Invalid rate");
-        rateUsdtRub = nextRate;
+        const sell = Number(data.rate_sell_usdt ?? data.rate ?? 0);
+        const buy = Number(data.rate_buy_usdt_rub ?? data.rate ?? sell);
+        rateSellUsdt = sell > 0 ? sell : 0;
+        rateBuyUsdtRub = buy > 0 ? buy : rateSellUsdt;
+        if (!rateSellUsdt) throw new Error("Invalid rate payload");
         updateRateInfo();
         recalc();
       } catch (error) {

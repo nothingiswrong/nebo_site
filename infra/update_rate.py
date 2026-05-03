@@ -2,12 +2,17 @@ import json
 import os
 import tempfile
 import time
+from copy import deepcopy
 from datetime import datetime, timezone
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 RATE_OUT_FILE = "/data/rate.json"
 COURSE_PAGE_OUT_FILE = "/data/course-page.json"
+MARGINS_FILE = "/data/margins.json"
+
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+MARGINS_DEFAULTS_FILE = os.path.join(_SCRIPT_DIR, "data", "margins.defaults.json")
 
 INTERVAL = 30
 TIMEOUT = 5
@@ -49,6 +54,75 @@ RANGES = {
     "1M": {"days": 30},
     "1Y": {"days": 365},
 }
+
+
+def clamp_margin(value):
+    return max(0.0, min(float(value), 0.999))
+
+
+def load_margins_dict():
+    raw_usdt_rub = 0.1
+    raw_rub_usdt = 0.05
+    if os.path.exists(MARGINS_FILE):
+        with open(MARGINS_FILE, encoding="utf-8") as handle:
+            user = json.load(handle)
+        raw_usdt_rub = user.get("USDT_RUB", raw_usdt_rub)
+        raw_rub_usdt = user.get("RUB_USDT", raw_rub_usdt)
+    elif os.path.exists(MARGINS_DEFAULTS_FILE):
+        with open(MARGINS_DEFAULTS_FILE, encoding="utf-8") as handle:
+            defaults = json.load(handle)
+        raw_usdt_rub = defaults.get("USDT_RUB", raw_usdt_rub)
+        raw_rub_usdt = defaults.get("RUB_USDT", raw_rub_usdt)
+    return {
+        "USDT_RUB": clamp_margin(raw_usdt_rub),
+        "RUB_USDT": clamp_margin(raw_rub_usdt),
+    }
+
+
+def compute_customer_rates(spot, margins):
+    rate_sell_usdt = spot * (1 - margins["USDT_RUB"])
+    rate_buy_usdt_rub = spot / (1 - margins["RUB_USDT"])
+    return rate_sell_usdt, rate_buy_usdt_rub
+
+
+def apply_margins_to_pair_rates(pair_rates, margins):
+    if not pair_rates or "USDT_RUB" not in pair_rates:
+        return pair_rates
+    out = deepcopy(pair_rates)
+    entry = out["USDT_RUB"]
+    spot = float(entry.get("spot_value", entry["value"]))
+    rate_sell_usdt, rate_buy_usdt_rub = compute_customer_rates(spot, margins)
+    entry["spot_value"] = spot
+    entry["value"] = rate_sell_usdt
+    entry["rate_buy_usdt_rub"] = rate_buy_usdt_rub
+    return out
+
+
+def build_rate_payload(spot, margins, ok=True, stale=False, error=None, source="coingecko"):
+    rate_sell_usdt, rate_buy_usdt_rub = compute_customer_rates(spot, margins)
+    payload = {
+        "pair": "USDT_RUB",
+        "spot": spot,
+        "rate": rate_sell_usdt,
+        "rate_sell_usdt": rate_sell_usdt,
+        "rate_buy_usdt_rub": rate_buy_usdt_rub,
+        "margins": dict(margins),
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "ok": ok,
+        "stale": stale,
+        "source": source,
+    }
+    if error:
+        payload["error"] = str(error)
+    return payload
+
+
+def spot_from_last_rate_payload(payload):
+    if payload.get("spot") is not None:
+        return float(payload["spot"])
+    if payload.get("rate") is not None:
+        return float(payload["rate"])
+    return 0.0
 
 
 def fetch_json(url):
@@ -187,13 +261,41 @@ def should_refresh(last_updated_at, ttl_seconds, now_ts):
     return now_ts - last_updated_ts >= ttl_seconds
 
 
+def bootstrap_margins_file():
+    if os.path.exists(MARGINS_FILE):
+        return
+    raw_usdt_rub = 0.1
+    raw_rub_usdt = 0.05
+    if os.path.exists(MARGINS_DEFAULTS_FILE):
+        with open(MARGINS_DEFAULTS_FILE, encoding="utf-8") as handle:
+            defaults = json.load(handle)
+        raw_usdt_rub = float(defaults.get("USDT_RUB", raw_usdt_rub))
+        raw_rub_usdt = float(defaults.get("RUB_USDT", raw_rub_usdt))
+    atomic_write(
+        MARGINS_FILE,
+        {
+            "USDT_RUB": clamp_margin(raw_usdt_rub),
+            "RUB_USDT": clamp_margin(raw_rub_usdt),
+            "updated_at": None,
+            "updated_by": "bootstrap",
+        },
+    )
+
+
 def ensure_bootstrap_files():
+    bootstrap_margins_file()
+
     if not os.path.exists(RATE_OUT_FILE):
+        margins = load_margins_dict()
         atomic_write(
             RATE_OUT_FILE,
             {
                 "pair": "USDT_RUB",
+                "spot": 0,
                 "rate": 0,
+                "rate_sell_usdt": 0,
+                "rate_buy_usdt_rub": 0,
+                "margins": margins,
                 "updated_at": None,
                 "ok": False,
                 "stale": True,
@@ -213,6 +315,7 @@ def update_course_page_payload(last_payload):
     now = datetime.now(timezone.utc).isoformat()
     now_ts = time.time()
     errors = []
+    margins = load_margins_dict()
 
     if should_refresh(payload.get("pair_rates_updated_at"), PAIR_RATES_TTL, now_ts):
         try:
@@ -220,6 +323,9 @@ def update_course_page_payload(last_payload):
             payload["pair_rates_updated_at"] = now
         except Exception as error:
             errors.append(f"pair_rates: {error}")
+
+    if payload.get("pair_rates"):
+        payload["pair_rates"] = apply_margins_to_pair_rates(payload["pair_rates"], margins)
 
     for pair_key in PAIRS:
         for range_key, ttl_seconds in CHART_TTLS.items():
@@ -253,25 +359,25 @@ def loop():
 
     while True:
         start = time.time()
+        margins = load_margins_dict()
 
         try:
-            rate = safe_fetch(fetch_rate)
-            rate_payload = {
-                "pair": "USDT_RUB",
-                "rate": rate,
-                "updated_at": datetime.now(timezone.utc).isoformat(),
-                "ok": True,
-                "stale": False,
-            }
+            spot = safe_fetch(fetch_rate)
+            rate_payload = build_rate_payload(spot, margins, ok=True, stale=False)
             last_good_rate = rate_payload
             atomic_write(RATE_OUT_FILE, rate_payload)
         except Exception as error:
             if last_good_rate:
-                failed_rate_payload = dict(last_good_rate)
-                failed_rate_payload["ok"] = False
-                failed_rate_payload["stale"] = True
-                failed_rate_payload["error"] = str(error)
-                atomic_write(RATE_OUT_FILE, failed_rate_payload)
+                spot = spot_from_last_rate_payload(last_good_rate)
+                if spot > 0:
+                    failed_payload = build_rate_payload(
+                        spot,
+                        margins,
+                        ok=False,
+                        stale=True,
+                        error=str(error),
+                    )
+                    atomic_write(RATE_OUT_FILE, failed_payload)
 
         try:
             course_page_payload = update_course_page_payload(last_course_page_payload)
@@ -280,6 +386,11 @@ def loop():
         except Exception as error:
             if last_course_page_payload:
                 failed_course_page_payload = ensure_course_page_state(dict(last_course_page_payload))
+                margins = load_margins_dict()
+                if failed_course_page_payload.get("pair_rates"):
+                    failed_course_page_payload["pair_rates"] = apply_margins_to_pair_rates(
+                        failed_course_page_payload["pair_rates"], margins
+                    )
                 failed_course_page_payload["updated_at"] = datetime.now(timezone.utc).isoformat()
                 failed_course_page_payload["ok"] = False
                 failed_course_page_payload["stale"] = True

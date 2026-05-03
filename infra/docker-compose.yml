@@ -12,6 +12,19 @@ services:
     networks:
       - nebo
 
+  margin-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.admin
+    container_name: nebo-margin-api
+    volumes:
+      - rate-data:/data
+    restart: always
+    environment:
+      MARGINS_PATH: /data/margins.json
+    networks:
+      - nebo
+
   nginx:
     image: nginx:alpine
     container_name: rate-nginx
@@ -27,6 +40,7 @@ services:
 
     depends_on:
       - rate-updater
+      - margin-api
 
     restart: always
 

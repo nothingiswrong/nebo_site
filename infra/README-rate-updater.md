@@ -86,3 +86,11 @@ This folder contains minimal infra to keep `USDT/RUB` rate updated server-side a
 ```
 
 The updater refreshes summary pair rates more frequently than long-range chart snapshots, so the frontend can reuse a single server-side payload without calling CoinGecko directly.
+
+## Margins and admin API (Docker Compose)
+
+- `update_rate.py` reads `/data/margins.json` (fractions 0–0.999), merges spot into **`rate.json`** (`spot`, `rate_sell_usdt`, `rate_buy_usdt_rub`, …) and into **`course-page.json`** `pair_rates.USDT_RUB` (`spot_value` + margined `value`).
+- Defaults ship as [`infra/data/margins.defaults.json`](data/margins.defaults.json); the updater bootstraps `/data/margins.json` on first run.
+- **`margin-api`** service (`Dockerfile.admin`, FastAPI): `GET/POST /api/margins` без авторизации (при публикации в интернет ограничьте доступ отдельно — VPN, firewall, `allow` в Nginx и т.п.).
+- Nginx proxies **`/api/`** to `margin-api`.
+- Static admin UI: **`/admin.html`** on the site (`infra/pages/admin.html`).

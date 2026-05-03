@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html class="light" lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Небо — маржа курсов</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-[#f6fafe] font-sans text-[#171c1f] antialiased px-4 py-12">
+  <div class="mx-auto max-w-md space-y-8 rounded-[2rem] bg-[#f6fafe] p-8 shadow-[6px_6px_12px_#d1d9e6,-6px_-6px_12px_#ffffff]">
+    <div>
+      <h1 class="text-2xl font-extrabold tracking-tight text-[#1c60a3]">Маржа курсов</h1>
+      <p class="mt-2 text-sm text-slate-600">Проценты применяются к спотовому курсу CoinGecko при сборке <code class="rounded bg-slate-100 px-1">/data/rate.json</code> и <code class="rounded bg-slate-100 px-1">course-page.json</code> (до следующего цикла обновления).</p>
+      <p class="mt-2 text-xs text-amber-800/90 rounded-lg bg-amber-50 px-3 py-2 border border-amber-100">Страница без авторизации: ограничьте доступ на уровне сети или Nginx при необходимости.</p>
+    </div>
+
+    <div class="space-y-4">
+      <label class="block space-y-1">
+        <span class="text-xs font-bold uppercase tracking-widest text-slate-500">USDT → RUB (продажа USDT), %</span>
+        <input id="margin-usdt-rub" type="number" required min="0" max="100" step="any" inputmode="decimal" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-lg font-semibold shadow-inner outline-none focus:border-[#1c60a3]"/>
+      </label>
+      <label class="block space-y-1">
+        <span class="text-xs font-bold uppercase tracking-widest text-slate-500">RUB → USDT (покупка USDT), %</span>
+        <input id="margin-rub-usdt" type="number" required min="0" max="100" step="any" inputmode="decimal" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-lg font-semibold shadow-inner outline-none focus:border-[#1c60a3]"/>
+      </label>
+    </div>
+
+    <p id="admin-status" class="text-sm text-slate-600 min-h-[1.25rem]"></p>
+
+    <div class="flex flex-wrap gap-3">
+      <button type="button" id="btn-load" class="rounded-xl bg-slate-100 px-6 py-3 text-sm font-bold text-slate-800 shadow-[4px_4px_8px_#d1d9e6,-4px_-4px_8px_#ffffff] active:shadow-inner">Загрузить</button>
+      <button type="button" id="btn-save" class="rounded-xl bg-[#1c60a3] px-6 py-3 text-sm font-bold text-white shadow-[4px_4px_8px_#d1d9e6,-4px_-4px_8px_#ffffff] active:shadow-inner">Сохранить</button>
+    </div>
+
+    <p class="text-xs text-slate-500"><a class="text-[#1c60a3] underline" href="/">На главную</a></p>
+  </div>
+
+  <script>
+    const marginUsdtRub = document.getElementById("margin-usdt-rub");
+    const marginRubUsdt = document.getElementById("margin-rub-usdt");
+    const statusEl = document.getElementById("admin-status");
+
+    const jsonHeaders = {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    };
+
+    const setStatus = (msg, isError) => {
+      statusEl.textContent = msg || "";
+      statusEl.classList.toggle("text-red-600", !!isError);
+      statusEl.classList.toggle("text-slate-600", !isError);
+    };
+
+    const validatePercentInput = (input) => {
+      const raw = String(input.value).trim().replace(",", ".");
+      if (raw === "") {
+        input.setCustomValidity("Укажите процент от 0 до 100");
+        return false;
+      }
+      const n = Number(raw);
+      if (!Number.isFinite(n)) {
+        input.setCustomValidity("Введите число");
+        return false;
+      }
+      if (n < 0 || n > 100) {
+        input.setCustomValidity("Процент должен быть от 0 до 100 включительно");
+        return false;
+      }
+      input.setCustomValidity("");
+      return true;
+    };
+
+    marginUsdtRub.addEventListener("input", () => {
+      marginUsdtRub.setCustomValidity("");
+      setStatus("", false);
+    });
+    marginRubUsdt.addEventListener("input", () => {
+      marginRubUsdt.setCustomValidity("");
+      setStatus("", false);
+    });
+
+    document.getElementById("btn-load").addEventListener("click", async () => {
+      try {
+        const res = await fetch("/api/margins", { headers: { Accept: "application/json" } });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail || body) || res.statusText);
+        marginUsdtRub.value = body.USDT_RUB ?? "";
+        marginRubUsdt.value = body.RUB_USDT ?? "";
+        setStatus("Загружено.");
+      } catch (e) {
+        setStatus(String(e.message || e), true);
+      }
+    });
+
+    document.getElementById("btn-save").addEventListener("click", async () => {
+      try {
+        validatePercentInput(marginUsdtRub);
+        validatePercentInput(marginRubUsdt);
+        if (!marginUsdtRub.checkValidity()) {
+          marginUsdtRub.reportValidity();
+          return;
+        }
+        if (!marginRubUsdt.checkValidity()) {
+          marginRubUsdt.reportValidity();
+          return;
+        }
+
+        const u = Number(String(marginUsdtRub.value).replace(",", "."));
+        const r = Number(String(marginRubUsdt.value).replace(",", "."));
+
+        const res = await fetch("/api/margins", {
+          method: "POST",
+          headers: jsonHeaders,
+          body: JSON.stringify({ USDT_RUB: u, RUB_USDT: r }),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail || body) || res.statusText);
+        setStatus("Сохранено. Дождитесь следующего обновления курсов (cron / rate-updater).");
+      } catch (e) {
+        setStatus(String(e.message || e), true);
+      }
+    });
+  </script>
+</body>
+</html>

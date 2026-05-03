@@ -314,7 +314,7 @@
       if (resolvedSelection.range !== selectedRange) {
         selectedRange = resolvedSelection.range;
         setActiveButton(dom.rangeSwitcher, "range", selectedRange);
-        dom.chartLabel.textContent = `${pair.label} В· ${selectedRange}`;
+        dom.chartLabel.textContent = `${pair.label} · ${selectedRange}`;
       }
 
       applyPayload(resolvedSelection.chartPayload, pair);
