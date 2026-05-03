@@ -3,17 +3,11 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Небо — маржа курсов</title>
+  <title>Небо</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="min-h-screen bg-[#f6fafe] font-sans text-[#171c1f] antialiased px-4 py-12">
   <div class="mx-auto max-w-md space-y-8 rounded-[2rem] bg-[#f6fafe] p-8 shadow-[6px_6px_12px_#d1d9e6,-6px_-6px_12px_#ffffff]">
-    <div>
-      <h1 class="text-2xl font-extrabold tracking-tight text-[#1c60a3]">Маржа курсов</h1>
-      <p class="mt-2 text-sm text-slate-600">Проценты применяются к спотовому курсу CoinGecko при сборке <code class="rounded bg-slate-100 px-1">/data/rate.json</code> и <code class="rounded bg-slate-100 px-1">course-page.json</code> (до следующего цикла обновления или по кнопке «Обновить курсы»).</p>
-      <p class="mt-2 text-xs text-slate-600 rounded-lg bg-slate-50 px-3 py-2 border border-slate-100">Вход по логину и паролю на сервере; браузер сохраняет сессионную cookie для запросов к <code class="rounded bg-slate-100 px-1">/api/</code>.</p>
-    </div>
-
     <div id="panel-login" class="space-y-4">
       <label class="block space-y-1">
         <span class="text-xs font-bold uppercase tracking-widest text-slate-500">Логин</span>
@@ -23,17 +17,17 @@
         <span class="text-xs font-bold uppercase tracking-widest text-slate-500">Пароль</span>
         <input id="login-pass" type="password" autocomplete="current-password" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-lg font-semibold shadow-inner outline-none focus:border-[#1c60a3]"/>
       </label>
-      <button type="button" id="btn-login" class="w-full rounded-xl bg-[#1c60a3] px-6 py-3 text-sm font-bold text-white shadow-[4px_4px_8px_#d1d9e6,-4px_-4px_8px_#ffffff] active:shadow-inner">Войти</button>
+      <button type="button" id="btn-login" class="w-full rounded-xl bg-slate-100 px-6 py-3 text-sm font-bold text-slate-800 shadow-[4px_4px_8px_#d1d9e6,-4px_-4px_8px_#ffffff] active:shadow-inner">Войти</button>
     </div>
 
     <div id="panel-margins" class="space-y-4 hidden">
       <div class="space-y-4">
         <label class="block space-y-1">
-          <span class="text-xs font-bold uppercase tracking-widest text-slate-500">USDT → RUB (продажа USDT), %</span>
+          <span class="text-xs font-bold uppercase tracking-widest text-slate-500">USDT → RUB, %</span>
           <input id="margin-usdt-rub" type="number" required min="0" max="100" step="any" inputmode="decimal" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-lg font-semibold shadow-inner outline-none focus:border-[#1c60a3]"/>
         </label>
         <label class="block space-y-1">
-          <span class="text-xs font-bold uppercase tracking-widest text-slate-500">RUB → USDT (покупка USDT), %</span>
+          <span class="text-xs font-bold uppercase tracking-widest text-slate-500">RUB → USDT, %</span>
           <input id="margin-rub-usdt" type="number" required min="0" max="100" step="any" inputmode="decimal" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-lg font-semibold shadow-inner outline-none focus:border-[#1c60a3]"/>
         </label>
       </div>
@@ -42,9 +36,9 @@
 
       <div class="flex flex-wrap gap-3">
         <button type="button" id="btn-load" class="rounded-xl bg-slate-100 px-6 py-3 text-sm font-bold text-slate-800 shadow-[4px_4px_8px_#d1d9e6,-4px_-4px_8px_#ffffff] active:shadow-inner">Загрузить</button>
-        <button type="button" id="btn-save" class="rounded-xl bg-[#1c60a3] px-6 py-3 text-sm font-bold text-white shadow-[4px_4px_8px_#d1d9e6,-4px_-4px_8px_#ffffff] active:shadow-inner">Сохранить</button>
-        <button type="button" id="btn-refresh-rates" class="rounded-xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white shadow-[4px_4px_8px_#d1d9e6,-4px_-4px_8px_#ffffff] active:shadow-inner">Обновить курсы</button>
-        <button type="button" id="btn-logout" class="rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-bold text-slate-700 shadow-[4px_4px_8px_#d1d9e6,-4px_-4px_8px_#ffffff] active:shadow-inner">Выйти</button>
+        <button type="button" id="btn-save" class="rounded-xl bg-[#1c60a3] px-6 py-3 text-sm font-bold text-white shadow-[6px_6px_14px_#c5ced9,-3px_-3px_10px_#ffffff] ring-2 ring-[#1c60a3]/25 active:shadow-inner">Сохранить</button>
+        <button type="button" id="btn-refresh-rates" class="rounded-xl bg-slate-100 px-6 py-3 text-sm font-bold text-slate-800 shadow-[4px_4px_8px_#d1d9e6,-4px_-4px_8px_#ffffff] active:shadow-inner">Обновить курсы</button>
+        <button type="button" id="btn-logout" class="rounded-xl bg-slate-100 px-6 py-3 text-sm font-bold text-slate-800 shadow-[4px_4px_8px_#d1d9e6,-4px_-4px_8px_#ffffff] active:shadow-inner">Выйти</button>
       </div>
     </div>
 
@@ -140,7 +134,7 @@
         if (!res.ok) throw new Error(await readError(res));
         loginPass.value = "";
         await bootstrapSession();
-        setStatus("Вход выполнен.", false);
+        setStatus("", false);
       } catch (e) {
         alert(String(e.message || e));
       }
@@ -201,7 +195,7 @@
           body: JSON.stringify({ USDT_RUB: u, RUB_USDT: r }),
         });
         if (!res.ok) throw new Error(await readError(res));
-        setStatus("Сохранено. Курсы с маржой пересчитаны на сервере; спот при желании обновите кнопкой «Обновить курсы».");
+        setStatus("Сохранено.");
       } catch (e) {
         setStatus(String(e.message || e), true);
       }
@@ -215,7 +209,7 @@
           headers: { Accept: "application/json" },
         });
         if (!res.ok) throw new Error(await readError(res));
-        setStatus("Курсы пересчитаны.");
+        setStatus("Обновлено.");
       } catch (e) {
         setStatus(String(e.message || e), true);
       }
