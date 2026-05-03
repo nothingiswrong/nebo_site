@@ -1,17 +1,4 @@
-version: "3.8"
-
 services:
-  rate-updater:
-    build: .
-    container_name: rate-updater
-    volumes:
-      - rate-data:/data
-    restart: always
-    environment:
-      - PYTHONUNBUFFERED=1
-    networks:
-      - nebo
-
   margin-api:
     build:
       context: .
@@ -21,7 +8,13 @@ services:
       - rate-data:/data
     restart: always
     environment:
+      PYTHONUNBUFFERED: "1"
       MARGINS_PATH: /data/margins.json
+      MARGINS_DEFAULTS_FILE: /app/data/margins.defaults.json
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
+      SESSION_SECRET_KEY: ${SESSION_SECRET_KEY:-change-me-in-production}
+      SESSION_HTTPS_ONLY: ${SESSION_HTTPS_ONLY:-}
     networks:
       - nebo
 
@@ -39,7 +32,6 @@ services:
       - rate-data:/pages/data:ro
 
     depends_on:
-      - rate-updater
       - margin-api
 
     restart: always

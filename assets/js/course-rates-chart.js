@@ -1,6 +1,7 @@
 (() => {
   const REFRESH_MS = 15000;
-  const CACHE_TTL_MS = 120000;
+  /** Совпадает с опросом: иначе карточки курсов брались из памяти до 2 мин при свежем JSON на сервере */
+  const CACHE_TTL_MS = REFRESH_MS;
   const COURSE_PAGE_API_URL = "/data/course-page.json";
   const CANDLE_COUNTS = { "1D": 72, "1W": 84, "1M": 90, "1Y": 60 };
 
