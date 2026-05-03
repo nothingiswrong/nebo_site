@@ -1,0 +1,1 @@
+* * * * * /usr/bin/python3 /opt/nebo/update_rate.py >> /var/log/nebo-rate.log 2>&1

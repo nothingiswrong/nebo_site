@@ -1,0 +1,41 @@
+version: "3.8"
+
+services:
+  rate-updater:
+    build: .
+    container_name: rate-updater
+    volumes:
+      - rate-data:/data
+    restart: always
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - nebo
+
+  nginx:
+    image: nginx:alpine
+    container_name: rate-nginx
+
+    ports:
+      - "80:80"
+
+    volumes:
+      - ./nginx/nebo.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./pages:/pages
+      - ./js:/pages/js:ro
+      - rate-data:/pages/data:ro
+
+    depends_on:
+      - rate-updater
+
+    restart: always
+
+    networks:
+      - nebo
+
+networks:
+  nebo:
+    driver: bridge
+
+volumes:
+  rate-data:

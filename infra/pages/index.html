@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+
+<html class="light scroll-smooth" lang="ru"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nebo | Небо — Атмосферный Криптообмен</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .neumorphic-extruded {
+            box-shadow: 6px 6px 12px #d1d9e6, -6px -6px 12px #ffffff;
+        }
+        .neumorphic-inset {
+            box-shadow: inset 4px 4px 8px #d1d9e6, inset -4px -4px 8px #ffffff;
+        }
+        .neumorphic-button-raised {
+            box-shadow: 4px 4px 8px #d1d9e6, -4px -4px 8px #ffffff;
+        }
+        .neumorphic-button-raised:active {
+            box-shadow: inset 2px 2px 5px #d1d9e6, inset -2px -2px 5px #ffffff;
+        }
+        body {
+            font-family: 'Manrope', sans-serif;
+            background-color: #f6fafe;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-background": "#171c1f",
+                        "primary-fixed": "#d3e3ff",
+                        "secondary-fixed": "#d3e3ff",
+                        "on-tertiary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "on-tertiary-container": "#5c4000",
+                        "surface-container-highest": "#dfe3e7",
+                        "on-primary": "#ffffff",
+                        "surface": "#f6fafe",
+                        "on-secondary-fixed-variant": "#004882",
+                        "primary-container": "#7eb6ff",
+                        "primary-fixed-dim": "#a3c9ff",
+                        "on-secondary-fixed": "#001c38",
+                        "background": "#f6fafe",
+                        "error": "#ba1a1a",
+                        "surface-container": "#eaeef2",
+                        "on-primary-container": "#004680",
+                        "surface-variant": "#dfe3e7",
+                        "surface-tint": "#1c60a3",
+                        "secondary": "#1b60a3",
+                        "on-secondary-container": "#004680",
+                        "inverse-on-surface": "#edf1f5",
+                        "on-error-container": "#93000a",
+                        "tertiary-container": "#e2aa3a",
+                        "on-primary-fixed-variant": "#004882",
+                        "tertiary": "#7c5800",
+                        "inverse-primary": "#a3c9ff",
+                        "tertiary-fixed": "#ffdea8",
+                        "on-tertiary-fixed": "#271900",
+                        "on-surface": "#171c1f",
+                        "on-tertiary-fixed-variant": "#5e4200",
+                        "secondary-fixed-dim": "#a3c9ff",
+                        "on-primary-fixed": "#001c39",
+                        "secondary-container": "#7eb6ff",
+                        "tertiary-fixed-dim": "#f7bd4b",
+                        "inverse-surface": "#2c3134",
+                        "surface-container-high": "#e4e9ed",
+                        "on-surface-variant": "#424750",
+                        "error-container": "#ffdad6",
+                        "outline-variant": "#c2c7d2",
+                        "on-secondary": "#ffffff",
+                        "surface-dim": "#d6dade",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-bright": "#f6fafe",
+                        "primary": "#1c60a3",
+                        "outline": "#727782",
+                        "surface-container-low": "#f0f4f8"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Manrope"],
+                        "body": ["Manrope"],
+                        "label": ["Manrope"]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+<!-- TopNavBar -->
+<header class="fixed top-0 left-0 z-50 w-full bg-[#f6fafe]/80 backdrop-blur-xl shadow-[6px_6px_12px_#d1d9e6,-6px_-6px_12px_#ffffff]">
+<div class="relative mx-auto flex min-h-[52px] max-w-[1920px] items-center justify-center px-4 py-4 sm:px-12 lg:min-h-0 lg:justify-between lg:py-5">
+<div class="absolute left-1/2 top-1/2 z-10 flex max-w-[90%] -translate-x-1/2 -translate-y-1/2 flex-wrap items-baseline justify-center gap-x-2 gap-y-0 text-center sm:max-w-[85%] sm:gap-x-3 lg:relative lg:left-auto lg:top-auto lg:max-w-none lg:-translate-x-0 lg:-translate-y-0 lg:justify-start lg:text-left">
+<span class="text-2xl font-black leading-none text-primary tracking-tighter sm:text-3xl">Небо</span>
+<span class="text-[10px] font-semibold uppercase leading-tight tracking-wide text-on-surface-variant/70 sm:text-xs lg:text-sm">криптообменник</span>
+</div>
+<nav class="pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 gap-8 text-sm font-semibold text-on-surface-variant lg:flex">
+<a class="pointer-events-auto whitespace-nowrap transition-colors hover:text-primary" href="#aml-proverki">AML Проверки</a>
+<a class="pointer-events-auto whitespace-nowrap transition-colors hover:text-primary" href="#nash-ofis">Наш офис</a>
+</nav>
+</div>
+</header>
+<main class="pb-20 px-12 pt-32 max-w-7xl mx-auto space-y-32 lg:pt-32">
+<!-- Hero Section -->
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+<div class="min-h-[calc(100svh-8rem)] lg:min-h-0 flex flex-col justify-between lg:justify-center py-8 md:py-12 lg:py-0">
+<div class="space-y-6 pt-[16svh] md:pt-[14svh] lg:pt-0">
+<h1 class="text-7xl font-extrabold text-on-background tracking-tighter leading-tight">
+<span class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+<span class="text-8xl">Небо</span>
+<span class="text-2xl md:text-3xl font-medium tracking-normal normal-case text-on-surface-variant/85">криптообменник</span>
+</span>
+</h1>
+<p class="text-xl text-on-surface-variant max-w-lg leading-relaxed">
+                    Обменивайте USDT на RUB с невесомой комиссией.
+                </p>
+</div>
+<div class="flex flex-col lg:flex-row gap-4 pt-4 w-full max-w-[280px] sm:max-w-[320px] lg:max-w-none mx-auto lg:mx-0 items-stretch lg:items-start justify-center lg:justify-start">
+<button type="button" class="neumorphic-button-raised bg-gradient-to-br from-primary to-primary-container text-white px-8 py-4 rounded-xl font-extrabold text-lg tracking-tight transition-all flex w-full lg:w-auto items-center justify-center gap-2 group active:scale-95">
+                        Начать обмен
+                        <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</button>
+<a href="course.html" class="neumorphic-button-raised bg-surface text-on-background px-8 py-4 rounded-xl font-bold text-lg hover:bg-surface-container transition-colors w-full lg:w-auto flex items-center justify-center text-center no-underline">
+                        Курсы валют
+                    </a>
+</div>
+</div>
+<!-- Neumorphic Calculator -->
+<div class="neumorphic-extruded p-10 rounded-[2rem] bg-surface space-y-8">
+<h3 class="text-2xl font-bold text-on-background tracking-tight">Калькулятор</h3>
+<div class="space-y-6">
+<div class="space-y-2">
+<label class="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">Вы отдаете</label>
+<div class="neumorphic-inset bg-surface-container-low p-4 rounded-xl flex justify-between items-center">
+<input class="bg-transparent border-none focus:ring-0 text-2xl font-bold w-full text-on-background" id="calc-give-input" type="number" value="1"/>
+<div class="flex items-center neumorphic-button-raised bg-surface px-3 py-1.5 rounded-lg pointer-events-none cursor-default">
+<span class="font-bold text-on-background" id="calc-give-currency">USDT</span>
+</div>
+</div>
+</div>
+<div class="flex justify-center -my-4 relative z-10">
+<div class="neumorphic-button-raised bg-surface w-12 h-12 rounded-full text-primary flex items-center justify-center cursor-pointer active:scale-95 transition-transform" id="calc-swap-button">
+<span class="material-symbols-outlined">swap_vert</span>
+</div>
+</div>
+<div class="space-y-2">
+<label class="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">Вы получаете</label>
+<div class="neumorphic-inset bg-surface-container-low p-4 rounded-xl flex justify-between items-center">
+<input class="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none bg-transparent border-none focus:ring-0 text-2xl font-bold w-full text-on-background" id="calc-get-input" type="number" value="92450"/>
+<div class="flex items-center neumorphic-button-raised bg-surface px-3 py-1.5 rounded-lg pointer-events-none cursor-default">
+<span class="font-bold text-on-background" id="calc-get-currency">RUB</span>
+</div>
+</div>
+</div>
+<button class="w-full py-5 bg-gradient-to-br from-primary to-primary-container text-white rounded-2xl font-extrabold text-lg tracking-tight neumorphic-button-raised shadow-lg">
+                        Обменять сейчас
+                    </button>
+<p class="text-center text-xs text-slate-400 font-medium" id="calc-rate-info">Загрузка курса...</p>
+</div>
+</div>
+</section>
+<!-- AML Checks block -->
+<section id="aml-proverki" class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center scroll-mt-28 md:scroll-mt-32">
+<div class="order-1 lg:order-1 space-y-8">
+<h2 class="text-5xl font-extrabold text-on-background tracking-tighter leading-tight">
+                    AML проверки
+</h2>
+<div class="neumorphic-extruded p-4 rounded-[2.5rem] bg-surface overflow-hidden lg:hidden">
+<img alt="Визуализация кибербезопасности" class="w-full h-[260px] md:h-[340px] object-cover rounded-[2rem] transition-transform duration-700" data-alt="Абстрактная цифровая визуализация сетки кибербезопасности с голубыми узлами и линиями данных" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB9M9EWiwFE0Vs7NUWQUuXqIE06-jKLwpJUIOumK5HJXmyITuWuxdlXIIwm6PLsNBZhECoaW3BTk9DxhcWB82L4CaZvkR05FMhWsmySHq1TqqNTVaTyenJpf0zXSFZ_N3baK5oy74_Ax8biGA1Jj0rlHZL0-qNNZckv3I99eKjwxE5QOa71pX9ngE89ZDbPq9csPhSVuG-drOX5KzmJZpTwQRQtA3qszbB7cOhz18JtOhP-hsAi5VQVBRLqweoSK-XFxi6yNmPt7k0"/>
+</div>
+<p class="text-lg text-on-surface-variant leading-relaxed">
+                    Информативный текст об AML проверках Информативный текст об AML проверках Информативный текст об AML проверках
+                </p>
+<ul class="space-y-4">
+<li class="flex items-center space-x-4">
+<div class="neumorphic-button-raised bg-surface p-2 rounded-lg text-primary pointer-events-none cursor-default">
+<span class="material-symbols-outlined">check_circle</span>
+</div>
+<span class="font-bold text-on-background">Защита от блокировок на биржах</span>
+</li>
+<li class="flex items-center space-x-4">
+<div class="neumorphic-button-raised bg-surface p-2 rounded-lg text-primary pointer-events-none cursor-default">
+<span class="material-symbols-outlined">shield</span>
+</div>
+<span class="font-bold text-on-background">Защита от мошенников и проблем с законом</span>
+</li>
+<li class="flex items-center space-x-4">
+<div class="neumorphic-button-raised bg-surface p-2 rounded-lg text-primary pointer-events-none cursor-default">
+<span class="material-symbols-outlined">security</span>
+</div>
+<span class="font-bold text-on-background">Проверка любых контрагентов</span>
+</li>
+</ul>
+<button class="neumorphic-button-raised bg-surface px-8 py-4 rounded-xl font-bold text-primary hover:bg-surface-container transition-colors">
+                    Подробнее
+                </button>
+</div>
+<div class="order-2 lg:order-2 hidden lg:block">
+<div class="neumorphic-extruded p-4 rounded-[2.5rem] bg-surface overflow-hidden group">
+<img alt="Визуализация кибербезопасности" class="w-full h-[260px] md:h-[340px] lg:h-[450px] object-cover rounded-[2rem] transition-transform duration-700" data-alt="Абстрактная цифровая визуализация сетки кибербезопасности с голубыми узлами и линиями данных" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB9M9EWiwFE0Vs7NUWQUuXqIE06-jKLwpJUIOumK5HJXmyITuWuxdlXIIwm6PLsNBZhECoaW3BTk9DxhcWB82L4CaZvkR05FMhWsmySHq1TqqNTVaTyenJpf0zXSFZ_N3baK5oy74_Ax8biGA1Jj0rlHZL0-qNNZckv3I99eKjwxE5QOa71pX9ngE89ZDbPq9csPhSVuG-drOX5KzmJZpTwQRQtA3qszbB7cOhz18JtOhP-hsAi5VQVBRLqweoSK-XFxi6yNmPt7k0"/>
+</div>
+</div>
+</section>
+<!-- Location Section -->
+<section id="nash-ofis" class="space-y-12 scroll-mt-28 md:scroll-mt-32">
+<div class="text-center space-y-4">
+<h2 class="text-4xl font-extrabold tracking-tight text-left">Наш офис</h2>
+<div class="neumorphic-extruded p-4 rounded-[2.5rem] bg-surface min-h-[240px] md:min-h-[320px] overflow-hidden lg:hidden">
+<div class="w-full h-full rounded-[2rem] bg-slate-100 relative overflow-hidden" data-location="Voronezh">
+<iframe class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://yandex.ru/map-widget/v1/?ll=39.2012%2C51.6667&pt=39.2012%2C51.6667%2Cpm2rdl&z=16" title="Яндекс Карта: Воронеж, ул. Плехановская, 22"></iframe>
+</div>
+</div>
+<p class="text-slate-500 font-medium">Мы верим в личный контакт. Наш офис в центре Воронежа — это пространство спокойствия, где каждый обмен проходит в атмосфере доверия.</p>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<!-- Contact Info Card -->
+<div class="lg:col-span-1 space-y-6">
+<div class="neumorphic-extruded p-8 rounded-3xl bg-surface space-y-6">
+<h4 class="text-xl font-bold text-on-background">Центр Воронежа</h4>
+<div class="space-y-4">
+<div class="flex items-start space-x-4">
+<span class="material-symbols-outlined text-primary mt-1">location_on</span>
+<p class="text-on-surface-variant font-medium">ул. Плехановская, 22</p>
+</div>
+<div class="flex items-center space-x-4">
+<span class="material-symbols-outlined text-primary">mail</span>
+<p class="text-on-surface-variant font-medium">nebosupport@yandex.ru</p>
+</div>
+<div class="flex items-center space-x-4">
+<span class="material-symbols-outlined text-primary">phone_iphone</span>
+<p class="text-on-surface-variant font-medium">+7 (473) 200-00-22</p>
+</div>
+</div>
+<div class="pt-4">
+<button class="w-full py-4 neumorphic-button-raised bg-surface rounded-xl font-bold text-on-background flex justify-center items-center space-x-2">
+<span>Построить маршрут</span>
+<span class="material-symbols-outlined text-sm">open_in_new</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Map Card -->
+<div class="lg:col-span-2 hidden lg:block">
+<div class="neumorphic-extruded p-4 rounded-[2.5rem] bg-surface h-full min-h-[400px] overflow-hidden">
+<div class="w-full h-full rounded-[2rem] bg-slate-100 relative overflow-hidden" data-location="Voronezh">
+<iframe class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://yandex.ru/map-widget/v1/?ll=39.2012%2C51.6667&pt=39.2012%2C51.6667%2Cpm2rdl&z=16" title="Яндекс Карта: Воронеж, ул. Плехановская, 22"></iframe>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-[#eef4fa] w-full py-16">
+<div class="max-w-7xl mx-auto px-12 grid grid-cols-1 md:grid-cols-2 gap-10">
+<div class="space-y-4">
+<h4 class="text-lg font-bold text-[#2a343a]">Документы</h4>
+<div class="space-y-2 text-sm text-[#2a343a]/80">
+<p>Политика конфиденциальности</p>
+<p>Публичная оферта</p>
+<p>Политика AML/KYC</p>
+<p>Политика Cookie</p>
+</div>
+</div>
+<div class="space-y-4">
+<h4 class="text-lg font-bold text-[#2a343a]">Поддержка</h4>
+<div class="space-y-2 text-sm text-[#2a343a]/80">
+<p class="font-semibold text-[#2a343a]">Поддержка в Telegram</p>
+<p>@NeboSupportBot</p>
+</div>
+<div class="space-y-2 text-sm text-[#2a343a]/80">
+<p class="font-semibold text-[#2a343a]">Общие вопросы</p>
+<p>nebosupport@yandex.ru</p>
+</div>
+</div>
+</footer>
+<script>
+  (() => {
+    const giveInput = document.getElementById("calc-give-input");
+    const getInput = document.getElementById("calc-get-input");
+    const giveCurrency = document.getElementById("calc-give-currency");
+    const getCurrency = document.getElementById("calc-get-currency");
+    const swapButton = document.getElementById("calc-swap-button");
+    const rateInfo = document.getElementById("calc-rate-info");
+
+    if (!giveInput || !getInput || !giveCurrency || !getCurrency || !swapButton || !rateInfo) return;
+
+    let rateUsdtRub = 0;
+    let direct = true; // true: USDT->RUB, false: RUB->USDT
+    let lastEdited = "give";
+
+    const parse = (value) => {
+      const normalized = String(value).replace(",", ".");
+      const num = Number(normalized);
+      return Number.isFinite(num) ? Math.max(num, 0) : 0;
+    };
+
+    const formatDisplay = (value, decimals) => {
+      if (!Number.isFinite(value)) return "0";
+      return value.toLocaleString("ru-RU", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: decimals,
+      });
+    };
+
+    // For <input type="number"> we must keep dot-decimal values without locale separators.
+    const formatInput = (value, decimals) => {
+      if (!Number.isFinite(value)) return "0";
+      return Number(value).toFixed(decimals).replace(/\.?0+$/, "");
+    };
+
+    const recalc = () => {
+      if (!rateUsdtRub) return;
+      const multiplier = direct ? rateUsdtRub : 1 / rateUsdtRub;
+      const decimalsOut = direct ? 2 : 4;
+      const decimalsIn = direct ? 4 : 2;
+
+      if (lastEdited === "give") {
+        const give = parse(giveInput.value);
+        getInput.value = formatInput(give * multiplier, decimalsOut);
+      } else {
+        const get = parse(getInput.value);
+        giveInput.value = formatInput(get / multiplier, decimalsIn);
+      }
+    };
+
+    const updateDirectionUI = () => {
+      if (direct) {
+        giveCurrency.textContent = "USDT";
+        getCurrency.textContent = "RUB";
+      } else {
+        giveCurrency.textContent = "RUB";
+        getCurrency.textContent = "USDT";
+      }
+      recalc();
+    };
+
+    const updateRateInfo = () => {
+      if (!rateUsdtRub) {
+        rateInfo.textContent = "Не удалось загрузить курс";
+        return;
+      }
+      rateInfo.textContent = `1 USDT = ${formatDisplay(rateUsdtRub, 4)} RUB`;
+    };
+
+    const loadRate = async () => {
+      try {
+        const res = await fetch(
+          "https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=rub",
+          { headers: { accept: "application/json" } }
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const nextRate = Number(data?.tether?.rub || 0);
+        if (!nextRate) throw new Error("Invalid rate");
+        rateUsdtRub = nextRate;
+        updateRateInfo();
+        recalc();
+      } catch (error) {
+        console.error("Calculator rate load failed:", error);
+        updateRateInfo();
+      }
+    };
+
+    giveInput.addEventListener("input", () => {
+      lastEdited = "give";
+      recalc();
+    });
+
+    getInput.addEventListener("input", () => {
+      lastEdited = "get";
+      recalc();
+    });
+
+    swapButton.addEventListener("click", () => {
+      direct = !direct;
+      updateDirectionUI();
+    });
+
+    updateDirectionUI();
+    loadRate();
+    setInterval(loadRate, 30000);
+  })();
+</script>
+</body></html>

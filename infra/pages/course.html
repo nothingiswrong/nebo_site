@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nebo | Exchange Dynamics</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container": "#eaeef2",
+                        "on-primary": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "surface-container-low": "#f0f4f8",
+                        "inverse-primary": "#a3c9ff",
+                        "on-secondary-fixed": "#001c38",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary": "#1b60a3",
+                        "primary-container": "#7eb6ff",
+                        "tertiary-fixed": "#ffdea8",
+                        "outline": "#727782",
+                        "error": "#ba1a1a",
+                        "background": "#f6fafe",
+                        "on-primary-fixed": "#001c39",
+                        "tertiary": "#7c5800",
+                        "inverse-on-surface": "#edf1f5",
+                        "on-tertiary-fixed-variant": "#5e4200",
+                        "surface-dim": "#d6dade",
+                        "primary": "#1c60a3",
+                        "on-secondary-fixed-variant": "#004882",
+                        "on-error": "#ffffff",
+                        "on-background": "#171c1f",
+                        "inverse-surface": "#2c3134",
+                        "on-tertiary-container": "#5c4000",
+                        "surface-container-highest": "#dfe3e7",
+                        "on-tertiary": "#ffffff",
+                        "secondary-fixed": "#d3e3ff",
+                        "on-secondary-container": "#004680",
+                        "surface-bright": "#f6fafe",
+                        "on-primary-container": "#004680",
+                        "on-primary-fixed-variant": "#004882",
+                        "surface-variant": "#dfe3e7",
+                        "surface-container-high": "#e4e9ed",
+                        "primary-fixed-dim": "#a3c9ff",
+                        "secondary-fixed-dim": "#a3c9ff",
+                        "tertiary-fixed-dim": "#f7bd4b",
+                        "surface": "#f6fafe",
+                        "secondary-container": "#7eb6ff",
+                        "on-error-container": "#93000a",
+                        "surface-tint": "#1c60a3",
+                        "outline-variant": "#c2c7d2",
+                        "on-secondary": "#ffffff",
+                        "on-tertiary-fixed": "#271900",
+                        "on-surface-variant": "#424750",
+                        "on-surface": "#171c1f",
+                        "tertiary-container": "#e2aa3a",
+                        "primary-fixed": "#d3e3ff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Manrope"],
+                        "display": ["Manrope"],
+                        "body": ["Manrope"],
+                        "label": ["Manrope"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .neumorphic-raised {
+            box-shadow: 6px 6px 12px #d1d9e6, -6px -6px 12px #ffffff;
+        }
+        .neumorphic-inset {
+            box-shadow: inset 4px 4px 8px #d1d9e6, inset -4px -4px 8px #ffffff;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-surface selection:bg-primary-container selection:text-on-primary-container min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="w-full top-0 sticky z-50 bg-[#f6fafe] dark:bg-slate-900 shadow-[4px_4px_8px_#d1d9e6,-4px_-4px_8px_#ffffff] dark:shadow-none font-['Manrope'] tracking-tight">
+<div class="flex justify-between items-center px-8 py-4 w-full max-w-screen-2xl mx-auto">
+<div class="flex items-center gap-12">
+<a class="text-2xl font-black text-[#1c60a3] dark:text-[#7eb6ff] tracking-tighter" href="./index.html">Небо</a>
+</div>
+</div>
+</header>
+<main class="flex-grow w-full max-w-screen-2xl mx-auto flex">
+<!-- Pair Selector Side Panel -->
+<aside class="hidden lg:flex flex-col p-6 h-screen sticky left-0 w-64 bg-[#f6fafe] dark:bg-slate-900/50 bg-slate-50/50 shadow-[inset_2px_2px_5px_#d1d9e6,inset_-2px_-2px_5px_#ffffff] font-['Manrope'] text-sm font-semibold">
+<div class="text-xs font-bold text-outline uppercase tracking-widest mb-4 px-1">Пары</div>
+<div class="flex flex-col gap-3" id="pair-switcher">
+<button class="w-full px-4 py-4 rounded-2xl neumorphic-raised bg-surface text-primary text-left border border-primary/10" data-pair="USDT_RUB">
+<span class="block text-xs font-bold uppercase tracking-widest">USDT/RUB</span>
+<span class="block text-lg font-extrabold tracking-tight mt-1" data-pair-rate="USDT_RUB">--</span>
+</button>
+<button class="w-full px-4 py-4 rounded-2xl neumorphic-raised text-outline hover:text-primary transition-colors text-left border border-transparent" data-pair="BTC_USDT">
+<span class="block text-xs font-bold uppercase tracking-widest">BTC/USDT</span>
+<span class="block text-lg font-extrabold tracking-tight mt-1" data-pair-rate="BTC_USDT">--</span>
+</button>
+<button class="w-full px-4 py-4 rounded-2xl neumorphic-raised text-outline hover:text-primary transition-colors text-left border border-transparent" data-pair="ETH_USDT">
+<span class="block text-xs font-bold uppercase tracking-widest">ETH/USDT</span>
+<span class="block text-lg font-extrabold tracking-tight mt-1" data-pair-rate="ETH_USDT">--</span>
+</button>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<section class="flex-grow p-8 space-y-8">
+<!-- Header Section -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+<div>
+<h1 class="text-4xl font-extrabold text-primary tracking-tighter mb-1">Курсы валют</h1>
+</div>
+</div>
+<!-- Main Chart Area -->
+<div class="neumorphic-raised rounded-3xl p-8 bg-surface">
+<div class="flex items-center justify-between mb-8">
+<div class="flex items-center space-x-6">
+<div class="flex flex-col">
+<span class="text-3xl font-black text-on-surface tracking-tighter" id="current-price">--</span>
+<span class="text-xs font-bold text-error flex items-center" id="price-change">
+<span class="material-symbols-outlined text-sm" id="price-change-icon">trending_down</span>
+<span id="price-change-value"> -- </span>
+                            </span>
+</div>
+<div class="h-10 w-[1px] bg-outline-variant/30"></div>
+<div class="flex flex-col">
+<span class="text-xs font-bold text-outline uppercase tracking-widest">Объем 24ч</span>
+<span class="text-sm font-bold text-on-surface" id="volume-value">--</span>
+</div>
+</div>
+<div class="flex items-center space-x-2 bg-surface-container-low neumorphic-inset p-1 rounded-xl" id="range-switcher">
+<button class="px-3 py-1.5 text-xs font-bold rounded-lg neumorphic-raised bg-surface text-primary" data-range="1D">1Д</button>
+<button class="px-3 py-1.5 text-xs font-bold rounded-lg text-outline hover:text-primary" data-range="1W">1Н</button>
+<button class="px-3 py-1.5 text-xs font-bold rounded-lg text-outline hover:text-primary" data-range="1M">1М</button>
+<button class="px-3 py-1.5 text-xs font-bold rounded-lg text-outline hover:text-primary" data-range="1Y">1Г</button>
+</div>
+</div>
+<div class="w-full h-80 rounded-2xl neumorphic-inset relative overflow-hidden bg-surface-container-lowest">
+<div class="absolute inset-0 flex items-center justify-center">
+<div class="text-center hidden" id="chart-empty-state">
+<span class="material-symbols-outlined text-5xl text-primary/20 mb-2">query_stats</span>
+<p class="text-sm font-bold text-primary/30 uppercase tracking-[0.2em]">No chart data</p>
+</div>
+</div>
+<div class="absolute inset-0" id="rate-chart"></div>
+<div class="absolute left-4 top-4 text-xs font-bold text-outline uppercase tracking-widest pointer-events-none" id="chart-label">USDT/RUB · 1D</div>
+<!-- Decorative Gradients -->
+<div class="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-primary/5 to-transparent pointer-events-none"></div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-[#eef4fa] w-full py-16">
+<div class="max-w-7xl mx-auto px-12 grid grid-cols-1 md:grid-cols-2 gap-10">
+<div class="space-y-4">
+<h4 class="text-lg font-bold text-[#2a343a]">Документы</h4>
+<div class="space-y-2 text-sm text-[#2a343a]/80">
+<p>Политика конфиденциальности</p>
+<p>Публичная оферта</p>
+<p>Политика AML/KYC</p>
+<p>Политика Cookie</p>
+</div>
+</div>
+<div class="space-y-4">
+<h4 class="text-lg font-bold text-[#2a343a]">Поддержка</h4>
+<div class="space-y-2 text-sm text-[#2a343a]/80">
+<p class="font-semibold text-[#2a343a]">Поддержка в Telegram</p>
+<p>@NeboSupportBot</p>
+</div>
+<div class="space-y-2 text-sm text-[#2a343a]/80">
+<p class="font-semibold text-[#2a343a]">Общие вопросы</p>
+<p>nebosupport@yandex.ru</p>
+</div>
+</div>
+</footer>
+<script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+<script src="./js/course-rates-chart.js"></script>
+</body></html>
