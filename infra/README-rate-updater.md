@@ -1,88 +1,50 @@
-# Rate Updater Setup
+# Rate updater и маржа (Nebo)
 
-This folder contains minimal infra to keep `USDT/RUB` rate updated server-side and to prepare chart data for the exchange rates page.
+Инфраструктура для серверного обновления курса USDT/RUB (CoinGecko), сборки `rate.json` и `course-page.json`, а также настройки маржи через админку.
 
-## Files
+## Архитектура (Docker Compose)
 
-- `infra/nginx/nebo.conf` - Nginx server config (serves static site + `rate.json` with no-cache headers)
-- `scripts/update_rate.py` - Python updater script (fetches from CoinGecko, writes atomically)
-- `infra/cron/nebo-rate.cron` - Cron entry (runs updater every minute)
+Один процесс **`margin-api`** (FastAPI + Uvicorn):
 
-## Deploy steps (Linux)
+- Фоновый цикл на `asyncio` вызывает обновление курсов в потоке (`asyncio.to_thread`), чтобы блокирующие HTTP-запросы не стопорили event loop.
+- Пишет в том же volume **`/data`**: `rate.json`, `course-page.json`, `margins.json` (последний подтягивается из дефолтов при первом запуске).
+- Сессионная авторизация для API маржи: **`POST /api/login`**, **`POST /api/logout`**, cookie (не JWT). Админка шлёт запросы с **`credentials: "include"`**.
 
-1. Copy static site to web root:
+Переменные окружения (важные):
 
-   - `/var/www/nebo/assets`
+| Переменная | Описание |
+|------------|----------|
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Вход в админку |
+| `SESSION_SECRET_KEY` | Подпись cookie-сессии (обязательно смените в проде) |
+| `SESSION_HTTPS_ONLY` | `true` / `1` — cookie только по HTTPS |
+| `SESSION_COOKIE_NAME` | Имя cookie (по умолчанию `nebo_session`) |
+| `UPDATE_INTERVAL_SEC` | Интервал цикла обновления курсов (сек) |
+| `PAIR_RATES_TTL` | Пауза между запросами `pair_rates` в сек (**`0`** — каждый цикл, по умолчанию; было расхождение с `rate.json`, если ставить большое значение) |
+| `MARGINS_PATH` | Путь к `margins.json` (в Docker: `/data/margins.json`) |
+| `MARGINS_DEFAULTS_FILE` | Дефолты при первом запуске (в образе: `/app/data/margins.defaults.json`) |
 
-2. Copy updater script:
+**`nginx`** раздаёт статику из `infra/pages`, монтирует `/data` как JSON под префиксом `/data/` и проксирует **`/api/`** на `margin-api:8000`.
 
-   - from `scripts/update_rate.py` to `/opt/nebo/update_rate.py`
+Статическая админка: **`/admin.html`** (`infra/pages/admin.html`).
 
-3. Make script executable:
+После **`POST /api/margins`** сервер сразу пересчитывает **`rate.json`** и **`pair_rates`** в **`course-page.json`** по текущему споту (без ожидания фонового цикла). Спот с CoinGecko по-прежнему подтягивает цикл или **`POST /api/admin/refresh-rates`** (после входа).
 
-   - `chmod +x /opt/nebo/update_rate.py`
+## Файлы
 
-4. Install cron:
+- `infra/nginx/nebo.conf` — конфиг Nginx (статика + `/api/` + `*.json` без кэша)
+- `infra/app/` — приложение FastAPI (фоновый updater, маршруты логина и маржи)
+- `infra/data/margins.defaults.json` — начальные доли маржи для bootstrap на `/data/margins.json`
+- `infra/docker-compose.yml` — `margin-api` + `nginx`
+- `infra/cron/nebo-rate.cron` — заглушка-комментарий (отдельный cron для скрипта не используется)
 
-   - `crontab -e`
-   - add content from `infra/cron/nebo-rate.cron`
+## Выходные JSON
 
-5. Configure Nginx:
+`/data/rate.json` — сводный курс с маржой; `/data/course-page.json` — `pair_rates`, графики и метаданные для страницы курсов.
 
-   - copy `infra/nginx/nebo.conf` to `/etc/nginx/sites-available/nebo.conf`
-   - set your `server_name`
-   - enable site and reload Nginx
+Формат совместим с прежним контрактом фронтенда (`pair_rates`, `charts`, поля `spot` / маржинные поля в `rate.json`).
 
-## Output format
+## Маржи и API
 
-`/var/www/nebo/assets/data/rate.json`:
-
-```json
-{
-  "pair": "USDT_RUB",
-  "rate": 78.1234,
-  "source": "coingecko",
-  "updated_at": "2026-04-25T17:05:00+00:00",
-  "ok": true
-}
-```
-
-`/var/www/nebo/assets/data/course-page.json`:
-
-```json
-{
-  "source": "coingecko",
-  "updated_at": "2026-04-25T17:05:00+00:00",
-  "ok": true,
-  "stale": false,
-  "pair_rates_updated_at": "2026-04-25T17:05:00+00:00",
-  "pair_rates": {
-    "USDT_RUB": {
-      "label": "USDT/RUB",
-      "value": 78.1234,
-      "price_decimals": 4
-    }
-  },
-  "charts_updated_at": {
-    "USDT_RUB": {
-      "1D": "2026-04-25T17:05:00+00:00"
-    }
-  },
-  "charts": {
-    "USDT_RUB": {
-      "1D": {
-        "pair": "USDT_RUB",
-        "range": "1D",
-        "label": "USDT/RUB",
-        "vs_currency": "rub",
-        "days": 1,
-        "prices": [[1714060800000, 78.12]],
-        "market_caps": [],
-        "total_volumes": [[1714060800000, 1234567.89]]
-      }
-    }
-  }
-}
-```
-
-The updater refreshes summary pair rates more frequently than long-range chart snapshots, so the frontend can reuse a single server-side payload without calling CoinGecko directly.
+- На диске **`margins.json`** хранит доли **0…0.999** (`USDT_RUB`, `RUB_USDT`).
+- **`GET/POST /api/margins`** принимают и отдают **проценты 0–100**; без активной сессии — **401**.
+- Nginx по-прежнему может дополнительно ограничить доступ по IP или VPN.

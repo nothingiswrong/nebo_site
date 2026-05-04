@@ -1,20 +1,16 @@
 (() => {
   const REFRESH_MS = 15000;
-  const CACHE_TTL_MS = 120000;
+  /** Совпадает с опросом: иначе карточки курсов брались из памяти до 2 мин при свежем JSON на сервере */
+  const CACHE_TTL_MS = REFRESH_MS;
+  const COURSE_PAGE_API_URL = "/data/course-page.json";
   const CANDLE_COUNTS = { "1D": 72, "1W": 84, "1M": 90, "1Y": 60 };
 
   const PAIRS = {
-    USDT_RUB: { label: "USDT/RUB", coinId: "tether", vsCurrency: "rub", priceDecimals: 4 },
-    BTC_USDT: { label: "BTC/USDT", coinId: "bitcoin", vsCurrency: "usd", priceDecimals: 2 },
-    ETH_USDT: { label: "ETH/USDT", coinId: "ethereum", vsCurrency: "usd", priceDecimals: 2 },
+    USDT_RUB: { label: "USDT/RUB", priceDecimals: 4 },
+    BTC_USDT: { label: "BTC/USDT", priceDecimals: 2 },
+    ETH_USDT: { label: "ETH/USDT", priceDecimals: 2 },
   };
-
-  const RANGES = {
-    "1D": { days: 1 },
-    "1W": { days: 7 },
-    "1M": { days: 30 },
-    "1Y": { days: 365 },
-  };
+  const RANGE_ORDER = ["1D", "1W", "1M", "1Y"];
 
   const dom = {
     pairSwitcher: document.getElementById("pair-switcher"),
@@ -35,8 +31,7 @@
   let refreshTimer = null;
   let isLoading = false;
   let fitContentOnNextRender = true;
-  let pairRatesCache = { data: null, timestamp: 0 };
-  const chartDataCache = new Map();
+  let coursePageCache = { data: null, timestamp: 0 };
   let isClampingRange = false;
   let lastCandleCount = 0;
 
@@ -120,7 +115,6 @@
     let from = range.from;
     let to = range.to;
 
-    // Keep stable behavior when viewport is wider than dataset.
     if (rangeLength >= fullLength) {
       from = minFrom;
       to = maxTo;
@@ -196,10 +190,11 @@
     const bucketSize = Math.max(1, Math.ceil(prices.length / targetCount));
     const candles = [];
 
-    for (let i = 0; i < prices.length; i += bucketSize) {
-      const priceBucket = prices.slice(i, i + bucketSize);
+    for (let index = 0; index < prices.length; index += bucketSize) {
+      const priceBucket = prices.slice(index, index + bucketSize);
       if (!priceBucket.length) continue;
-      const volumeBucket = volumes.slice(i, i + bucketSize);
+
+      const volumeBucket = volumes.slice(index, index + bucketSize);
       const values = priceBucket.map((item) => item[1]);
       const lastVolume = volumeBucket.length ? volumeBucket[volumeBucket.length - 1][1] : 0;
 
@@ -216,46 +211,63 @@
     return candles.slice(-targetCount);
   };
 
-  const buildUrl = (pairConfig, rangeConfig) => {
-    const params = new URLSearchParams({
-      vs_currency: pairConfig.vsCurrency,
-      days: String(rangeConfig.days),
+  const getCoursePagePayload = async ({ force = false } = {}) => {
+    const cacheFresh = Date.now() - coursePageCache.timestamp < CACHE_TTL_MS;
+    if (!force && cacheFresh && coursePageCache.data) {
+      return coursePageCache.data;
+    }
+
+    const response = await fetch(`${COURSE_PAGE_API_URL}?t=${Date.now()}`, {
+      headers: { accept: "application/json" },
+      cache: "no-store",
     });
-    if (rangeConfig.days > 90) params.set("interval", "daily");
-    return `https://api.coingecko.com/api/v3/coins/${pairConfig.coinId}/market_chart?${params.toString()}`;
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+    const payload = await response.json();
+    coursePageCache = { data: payload, timestamp: Date.now() };
+    return payload;
   };
 
-  const getCacheKey = () => `${selectedPair}:${selectedRange}`;
-
-  const updatePairRateCards = async ({ force = false } = {}) => {
-    const cacheFresh = Date.now() - pairRatesCache.timestamp < CACHE_TTL_MS;
-    if (!force && cacheFresh && pairRatesCache.data) {
-      for (const node of dom.pairRateLabels) {
-        const pairValue = pairRatesCache.data[node.dataset.pairRate];
-        if (!pairValue) continue;
-        node.textContent = formatPrice(pairValue.value, pairValue.decimals);
-      }
-      return;
-    }
-
-    const url =
-      "https://api.coingecko.com/api/v3/simple/price?ids=tether,bitcoin,ethereum&vs_currencies=usd,rub";
-    const response = await fetch(url, { headers: { accept: "application/json" } });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = await response.json();
-
-    const rates = {
-      USDT_RUB: { value: Number(data?.tether?.rub || 0), decimals: PAIRS.USDT_RUB.priceDecimals },
-      BTC_USDT: { value: Number(data?.bitcoin?.usd || 0), decimals: PAIRS.BTC_USDT.priceDecimals },
-      ETH_USDT: { value: Number(data?.ethereum?.usd || 0), decimals: PAIRS.ETH_USDT.priceDecimals },
-    };
-    pairRatesCache = { data: rates, timestamp: Date.now() };
+  const updatePairRateCards = (pairRates) => {
+    if (!pairRates) return;
 
     for (const node of dom.pairRateLabels) {
-      const pairValue = rates[node.dataset.pairRate];
+      const pairValue = pairRates[node.dataset.pairRate];
       if (!pairValue) continue;
-      node.textContent = formatPrice(pairValue.value, pairValue.decimals);
+      node.textContent = formatPrice(pairValue.value, pairValue.price_decimals);
     }
+  };
+
+  const getMarginAdjustedPrices = (prices, pairRates) => {
+    if (selectedPair !== "USDT_RUB") return prices;
+
+    const pairValue = pairRates?.[selectedPair];
+    const spot = Number(pairValue?.spot_value || 0);
+    const customerRate = Number(pairValue?.value || 0);
+    if (!spot || !customerRate) return prices;
+
+    const marginFactor = customerRate / spot;
+    return prices.map(([time, value]) => [time, value * marginFactor]);
+  };
+
+  const resolveChartSelection = (payload) => {
+    const pairCharts = payload?.charts?.[selectedPair];
+    if (!pairCharts) return null;
+
+    if (pairCharts[selectedRange]) {
+      return { range: selectedRange, chartPayload: pairCharts[selectedRange] };
+    }
+
+    for (const rangeKey of RANGE_ORDER) {
+      if (pairCharts[rangeKey]) {
+        return { range: rangeKey, chartPayload: pairCharts[rangeKey] };
+      }
+    }
+
+    const firstAvailableRange = Object.keys(pairCharts).find((rangeKey) => pairCharts[rangeKey]);
+    if (!firstAvailableRange) return null;
+
+    return { range: firstAvailableRange, chartPayload: pairCharts[firstAvailableRange] };
   };
 
   const clearChart = () => {
@@ -263,8 +275,9 @@
     volumeSeries.setData([]);
   };
 
-  const applyPayload = (payload, pair) => {
-    const prices = Array.isArray(payload.prices) ? payload.prices : [];
+  const applyPayload = (payload, pair, pairRates) => {
+    const rawPrices = Array.isArray(payload.prices) ? payload.prices : [];
+    const prices = getMarginAdjustedPrices(rawPrices, pairRates);
     const volumes = Array.isArray(payload.total_volumes) ? payload.total_volumes : [];
     if (prices.length < 2) throw new Error("Not enough points");
 
@@ -285,6 +298,7 @@
         color: close >= open ? "rgba(28,96,163,0.25)" : "rgba(220,38,38,0.25)",
       }))
     );
+
     if (fitContentOnNextRender) {
       chart.timeScale().fitContent();
       fitContentOnNextRender = false;
@@ -300,30 +314,24 @@
   const loadChart = async ({ force = false } = {}) => {
     if (isLoading) return;
     isLoading = true;
+
     const pair = PAIRS[selectedPair];
-    const range = RANGES[selectedRange];
     dom.chartLabel.textContent = `${pair.label} · ${selectedRange}`;
 
     try {
-      const cacheKey = getCacheKey();
-      const cached = chartDataCache.get(cacheKey);
-      const cacheIsFresh = cached && Date.now() - cached.timestamp < CACHE_TTL_MS;
+      const payload = await getCoursePagePayload({ force });
+      updatePairRateCards(payload?.pair_rates);
 
-      if (!force && cacheIsFresh) {
-        applyPayload(cached.payload, pair);
-      } else {
-        const response = await fetch(buildUrl(pair, range), { headers: { accept: "application/json" } });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const payload = await response.json();
-        chartDataCache.set(cacheKey, { payload, timestamp: Date.now() });
-        applyPayload(payload, pair);
+      const resolvedSelection = resolveChartSelection(payload);
+      if (!resolvedSelection) throw new Error("No chart payload");
+
+      if (resolvedSelection.range !== selectedRange) {
+        selectedRange = resolvedSelection.range;
+        setActiveButton(dom.rangeSwitcher, "range", selectedRange);
+        dom.chartLabel.textContent = `${pair.label} · ${selectedRange}`;
       }
 
-      try {
-        await updatePairRateCards({ force: false });
-      } catch (rateError) {
-        console.error("Failed to load pair rates:", rateError);
-      }
+      applyPayload(resolvedSelection.chartPayload, pair, payload?.pair_rates);
     } catch (error) {
       clearChart();
       dom.currentPrice.textContent = "--";
@@ -346,6 +354,7 @@
   dom.pairSwitcher?.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-pair]");
     if (!button) return;
+
     selectedPair = button.dataset.pair;
     fitContentOnNextRender = true;
     setActiveButton(dom.pairSwitcher, "pair", selectedPair);
@@ -355,6 +364,7 @@
   dom.rangeSwitcher?.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-range]");
     if (!button) return;
+
     selectedRange = button.dataset.range;
     fitContentOnNextRender = true;
     setActiveButton(dom.rangeSwitcher, "range", selectedRange);

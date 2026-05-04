@@ -1,1 +1,2 @@
-* * * * * /usr/bin/python3 /opt/nebo/update_rate.py >> /var/log/nebo-rate.log 2>&1
+# Курсы и course-page.json обновляет фоновый цикл внутри контейнера margin-api (FastAPI).
+# Отдельный cron для update_rate.py больше не используется — см. infra/README-rate-updater.md.

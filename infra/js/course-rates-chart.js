@@ -1,6 +1,7 @@
 (() => {
   const REFRESH_MS = 15000;
-  const CACHE_TTL_MS = 120000;
+  /** Совпадает с опросом: иначе карточки курсов брались из памяти до 2 мин при свежем JSON на сервере */
+  const CACHE_TTL_MS = REFRESH_MS;
   const COURSE_PAGE_API_URL = "/data/course-page.json";
   const CANDLE_COUNTS = { "1D": 72, "1W": 84, "1M": 90, "1Y": 60 };
 
@@ -216,7 +217,7 @@
       return coursePageCache.data;
     }
 
-    const response = await fetch(COURSE_PAGE_API_URL, {
+    const response = await fetch(`${COURSE_PAGE_API_URL}?t=${Date.now()}`, {
       headers: { accept: "application/json" },
       cache: "no-store",
     });
@@ -235,6 +236,18 @@
       if (!pairValue) continue;
       node.textContent = formatPrice(pairValue.value, pairValue.price_decimals);
     }
+  };
+
+  const getMarginAdjustedPrices = (prices, pairRates) => {
+    if (selectedPair !== "USDT_RUB") return prices;
+
+    const pairValue = pairRates?.[selectedPair];
+    const spot = Number(pairValue?.spot_value || 0);
+    const customerRate = Number(pairValue?.value || 0);
+    if (!spot || !customerRate) return prices;
+
+    const marginFactor = customerRate / spot;
+    return prices.map(([time, value]) => [time, value * marginFactor]);
   };
 
   const resolveChartSelection = (payload) => {
@@ -262,8 +275,9 @@
     volumeSeries.setData([]);
   };
 
-  const applyPayload = (payload, pair) => {
-    const prices = Array.isArray(payload.prices) ? payload.prices : [];
+  const applyPayload = (payload, pair, pairRates) => {
+    const rawPrices = Array.isArray(payload.prices) ? payload.prices : [];
+    const prices = getMarginAdjustedPrices(rawPrices, pairRates);
     const volumes = Array.isArray(payload.total_volumes) ? payload.total_volumes : [];
     if (prices.length < 2) throw new Error("Not enough points");
 
@@ -314,10 +328,10 @@
       if (resolvedSelection.range !== selectedRange) {
         selectedRange = resolvedSelection.range;
         setActiveButton(dom.rangeSwitcher, "range", selectedRange);
-        dom.chartLabel.textContent = `${pair.label} В· ${selectedRange}`;
+        dom.chartLabel.textContent = `${pair.label} · ${selectedRange}`;
       }
 
-      applyPayload(resolvedSelection.chartPayload, pair);
+      applyPayload(resolvedSelection.chartPayload, pair, payload?.pair_rates);
     } catch (error) {
       clearChart();
       dom.currentPrice.textContent = "--";
